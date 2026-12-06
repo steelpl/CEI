@@ -1,6 +1,8 @@
 %% Example 3: global 1-degree CEI from ERA5 TPW and MSWEP precipitation
 % Template that reproduces the CEI fields of the original analysis
-% (2021/06.TPW_3hourly, b1cal_Ex_R_PW_Prob.m) with the functions in src.
+% (2021/06.TPW_3hourly, b1cal_Ex_R_PW_Prob.m; Kim et al. 2024) with the
+% functions in src. 'Reference', 0.005 reproduces the stored fields; use
+% 0.5 for Eq. (2) of the paper (see README).
 % The input files are not part of this repository.
 %
 % Inputs (same as the original scripts)

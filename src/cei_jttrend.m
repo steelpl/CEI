@@ -19,9 +19,11 @@ function res = cei_jttrend(x, g)
 %   p          two-sided p-value, 2 * (1 - Phi(|z|))
 %   pLegacy    one-sided p-value of the original code, 1 - Phi(|z|)
 %   Uratio     U / EU, equals 1 under no trend
-%   UratioLegacy  U / (N^2 / 4) of the original code. Under no trend it
-%              equals 1 - sum(n_i^2) / N^2 (0.833 for 6 equal groups), so
-%              values slightly below 1 do not indicate a decreasing trend.
+%   UratioLegacy  U / (N^2 / 4) of the original code and of Kim et al.
+%              (2024, Section 6.6). Under no trend its expected value is
+%              1 - sum(n_i^2) / N^2 (0.833 for 6 equal groups, 0.75 for 4),
+%              not 1, so values slightly below 1 do not indicate a
+%              decreasing trend.
 %   direction  'Increasing', 'Decreasing' or 'No trend' from the sign of z
 %   n          group sizes
 %

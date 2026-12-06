@@ -18,7 +18,8 @@ function out = cei_grid(P, W, varargin)
 %
 %   All other Name, Value pairs are passed to cei_compute ('Duration',
 %   'EventsPerYear', 'NumYears', 'StepHours', 'MinSepDays',
-%   'Accumulation', 'Reference').
+%   'Accumulation', 'Reference'; default Reference = 0.5, Eq. (2) of
+%   Kim et al. 2024).
 %
 %   OUT fields
 %   ----------
@@ -27,12 +28,13 @@ function out = cei_grid(P, W, varargin)
 %   nEvents   number of events per cell
 %   opts      options passed to cei_compute
 %
-%   Example (original ERA5 / MSWEP set-up: 1979-2016, 3-hourly, uint16)
+%   Example (original ERA5 / MSWEP set-up: 3-hourly, uint16)
 %   -------
 %   mask = false(180, 360); mask(31:150, :) = true;
 %   out = cei_grid(P_all, TPW_all, 'Mask', mask, 'FillValue', 65535, ...
 %         'ScaleFactor', 10, 'Duration', 8, 'EventsPerYear', 1, ...
 %         'NumYears', 38);
+%   Add 'Reference', 0.005 to reproduce the original CIaall1 fields.
 %
 %   See also CEI_COMPUTE.
 

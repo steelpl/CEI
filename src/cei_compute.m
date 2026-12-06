@@ -8,7 +8,7 @@ function [cei, info] = cei_compute(P, W, varargin)
 %   [CEI, INFO] = CEI_COMPUTE(P, W, Name, Value, ...) sets options and
 %   returns event-level details.
 %
-%   Definition
+%   Definition (Kim et al., 2022, 2024)
 %   ----------
 %   1. P and W are accumulated over D time steps (cei_accumulate).
 %   2. The n largest independent peaks of accumulated P are selected,
@@ -19,6 +19,8 @@ function [cei, info] = cei_compute(P, W, varargin)
 %        Fw(i) = non-exceedance probability of W_D(t_i) in the W_D sample
 %      (empirical, Hazen plotting position; cei_nonexceed).
 %   4. CEI = 1 - mean( (Fp - Fw) ./ (Fp - Fref) )
+%      Kim et al. (2024), Eq. (2): CEI = 1 - E[(FP(EP) - FW(W|EP)) /
+%      (FP(EP) - 0.5)]
 %
 %   CEI = 1 when W is as extreme as P at every event (Fw = Fp).
 %   CEI = 0 when Fw = Fref at every event.
@@ -32,19 +34,20 @@ function [cei, info] = cei_compute(P, W, varargin)
 %                   default: round(numel(P) * StepHours / 24 / 365.25)
 %   'StepHours'     time step of P and W in hours                    (3)
 %   'MinSepDays'    minimum separation of P events in days         (4.5)
+%                   (the original code used 4.5; Kim et al. 2024 state 4)
 %   'Accumulation'  'moving' or 'block'                       ('moving')
-%   'Reference'     Fref in probability units (0 to 1)          (0.005)
+%   'Reference'     Fref in probability units (0 to 1)            (0.5)
 %
 %   Note on 'Reference'
 %   -------------------
+%   The default Fref = 0.5 is Eq. (2) of Kim et al. (2024): CEI = 0 when
+%   there is no relation between EP and W (Fw = 0.5).
 %   The original research code (2021/06.TPW_3hourly/b1cal_Ex_R_PW_Prob.m)
 %   took Fp and Fw from invprctile, which returns PERCENT (0 to 100), and
-%   then subtracted 0.5. The anchor was therefore the 0.5th percentile
-%   (Fref = 0.005), not the median. The default reproduces the stored
-%   CIaall1 / CIaall2 fields. With this default an independent W gives
-%   CEI of about 0.5 (CEI is close to mean(Fw ./ Fp)).
-%   Use 'Reference', 0.5 to anchor CEI = 0 at the median of W, so that an
-%   independent W gives CEI of about 0.
+%   then subtracted 0.5, i.e. Fref = 0.005 in probability units. Use
+%   'Reference', 0.005 to reproduce the stored CIaall1 / CIaall2 fields
+%   and the published figures. On that scale an independent W gives CEI
+%   of about 0.5 (CEI is close to mean(Fw ./ Fp)).
 %
 %   Outputs
 %   -------
@@ -138,7 +141,7 @@ p.addParameter('NumYears', [], @(v) isempty(v) || (isscalar(v) && v > 0));
 p.addParameter('StepHours', 3, @(v) isscalar(v) && v > 0);
 p.addParameter('MinSepDays', 4.5, @(v) isscalar(v) && v >= 0);
 p.addParameter('Accumulation', 'moving', @(v) any(strcmpi(v, {'moving', 'block'})));
-p.addParameter('Reference', 0.005, @(v) isscalar(v) && v >= 0 && v < 1);
+p.addParameter('Reference', 0.5, @(v) isscalar(v) && v >= 0 && v < 1);
 p.parse(varargin{:});
 opts = p.Results;
 if isempty(opts.NumYears)

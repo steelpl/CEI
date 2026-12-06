@@ -7,10 +7,13 @@ function [b, a, info] = cei_expfit(x, y, method)
 %   scale: with X in hours, B has units of 1/hour, and the e-folding time
 %   is -1/B (returned in INFO.efoldTime when B < 0).
 %
-%   In e1fit_TauD.m the abscissa was X = 3*D - 3 (hours since the first
-%   accumulation window, D = 1, 4, 8, 16, 40, 80 steps of 3 h), whereas
-%   d2plot_CEI_Trend_byD_AR6.m used X = D. B therefore differs by a factor
-%   of 3 between the two scripts.
+%
+%   Kim et al. (2024), Eq. (3): CEI(t) = CEI3h * exp(tau * (t - 3)), with t
+%   the duration in hours (3, 12, 24, 48, 120, 240). Pass X = t - 3, which
+%   is what e1fit_TauD.m used (X = 3*D - 3 for D = 1, 4, 8, 16, 40, 80
+%   steps of 3 h); then B = tau and A is the fitted 3-hour value.
+%   d2plot_CEI_Trend_byD_AR6.m used X = D, so its B (used there only to
+%   order the regional curves) is 3 times larger.
 %
 %   [B, A, INFO] = CEI_EXPFIT(X, Y, METHOD)
 %     METHOD = 'auto'       : Curve Fitting Toolbox if available, otherwise

@@ -3,8 +3,12 @@
 % left column (strong) to the right column (none). For each cell the
 % script
 %   1. computes CEI for D = 1, 4, 8, 16, 40, 80 (cei_grid),
-%   2. fits CEI(x) = a exp(b x) with x = 3D - 3 hours (cei_expfit), as in
-%      e1fit_TauD.m,
+%   2. fits CEI(t) = CEI3h exp(tau (t - 3)), t in hours (cei_expfit),
+%      Eq. (3) of Kim et al. (2024),
+%      With Eq. (2) CEI is near 0 for uncoupled cells and can be
+%      negative; the exponential model is then poorly constrained and tau
+%      is unstable (right-hand column), so interpret tau only where CEI is
+%      clearly positive.
 %   3. tests for an ordered trend of CEI across D over all cells
 %      (cei_jttrend), as in d4JT_CEI_byD.m.
 % The arrays are stored as uint16 with a fill value and scale factor, as
@@ -57,7 +61,7 @@ for j = 1:numel(D)
 end
 
 %% 2. Exponential decay with duration
-x = 3 * D - 3;                            % hours, as in e1fit_TauD.m
+x = 3 * D - 3;                            % t - 3 hours, Eq. (3)
 B = nan(nr, nc); A = nan(nr, nc);
 for r = 1:nr
     for c = 1:nc
@@ -70,7 +74,7 @@ fprintf('%-6s', 'D'); fprintf('%8.2f', coupling); fprintf('\n');
 for j = 1:numel(D)
     fprintf('%-6d', D(j)); fprintf('%8.3f', mean(CEI(:, :, j), 1)); fprintf('\n');
 end
-fprintf('%-6s', 'b'); fprintf('%8.4f', mean(B, 1)); fprintf('   (1/hour)\n');
+fprintf('%-6s', 'tau'); fprintf('%8.4f', mean(B, 1)); fprintf('   (1/hour)\n');
 
 %% 3. Ordered trend of CEI across D, all cells pooled
 xx = reshape(CEI, [], 1);
@@ -84,15 +88,15 @@ fprintf('U ratio = %.3f (no trend = 1), legacy U ratio = %.3f (no trend = %.3f)\
 %% Plots
 figure('Color', 'w', 'Position', [100 100 1200 360]);
 subplot(1, 3, 1)
-imagesc(CEI(:, :, 3)); axis image; colorbar; clim([0.4 1]);
+imagesc(CEI(:, :, 3)); axis image; colorbar; clim([-0.2 1]);
 xlabel('Column (coupling 1 to 0)'); ylabel('Row'); title('CEI, D = 1 day');
 
 subplot(1, 3, 2)
 plot(x, squeeze(mean(CEI, 1))', '-o'); grid on
-xlabel('x = 3D - 3 (hours)'); ylabel('CEI (row mean)');
+xlabel('t - 3 (hours)'); ylabel('CEI (row mean)');
 legend(compose('coupling %.1f', coupling), 'Location', 'eastoutside', 'FontSize', 7);
 title('CEI against duration');
 
 subplot(1, 3, 3)
 imagesc(B); axis image; colorbar;
-xlabel('Column (coupling 1 to 0)'); ylabel('Row'); title('Fitted b (1/hour)');
+xlabel('Column (coupling 1 to 0)'); ylabel('Row'); title('Fitted tau (1/hour)');

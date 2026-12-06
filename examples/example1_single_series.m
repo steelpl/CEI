@@ -38,22 +38,22 @@ cases = {Pc, Ps, Pi};
 names = {'coupled', 'seasonal only', 'independent'};
 
 ceiLegacy = nan(numel(cases), numel(D));  % Fref = 0.005 (original code)
-ceiMedian = nan(numel(cases), numel(D));  % Fref = 0.5
+ceiMedian = nan(numel(cases), numel(D));  % Fref = 0.5 (Eq. 2, default)
 for k = 1:numel(cases)
     for j = 1:numel(D)
         ceiLegacy(k, j) = cei_compute(cases{k}, W, 'Duration', D(j), ...
-            'EventsPerYear', 1, 'NumYears', nYears);
+            'EventsPerYear', 1, 'NumYears', nYears, 'Reference', 0.005);
         ceiMedian(k, j) = cei_compute(cases{k}, W, 'Duration', D(j), ...
-            'EventsPerYear', 1, 'NumYears', nYears, 'Reference', 0.5);
+            'EventsPerYear', 1, 'NumYears', nYears);
     end
 end
 
-fprintf('CEI, 1 event per year, Fref = 0.005 (legacy)\n');
+fprintf('CEI, 1 event per year, Fref = 0.005 (original code)\n');
 fprintf('%-14s', 'case'); fprintf('%7s', labels{:}); fprintf('\n');
 for k = 1:numel(cases)
     fprintf('%-14s', names{k}); fprintf('%7.3f', ceiLegacy(k, :)); fprintf('\n');
 end
-fprintf('\nCEI, 1 event per year, Fref = 0.5 (median anchor)\n');
+fprintf('\nCEI, 1 event per year, Fref = 0.5 (Eq. 2, default)\n');
 fprintf('%-14s', 'case'); fprintf('%7s', labels{:}); fprintf('\n');
 for k = 1:numel(cases)
     fprintf('%-14s', names{k}); fprintf('%7.3f', ceiMedian(k, :)); fprintf('\n');
@@ -70,11 +70,11 @@ hours = D * dt;                           % 3, 12, 24, 48, 120, 240 h
 figure('Color', 'w', 'Position', [100 100 950 380]);
 
 subplot(1, 2, 1)
-semilogx(hours, ceiLegacy', '-o', 'LineWidth', 1.2);
+semilogx(hours, ceiMedian', '-o', 'LineWidth', 1.2);
 set(gca, 'XTick', hours, 'XTickLabel', labels, 'XMinorTick', 'off');
-xlim([2.5 300]); ylim([0 1.05]); grid on
-xlabel('Accumulation duration'); ylabel('CEI (F_{ref} = 0.005)');
-legend(names, 'Location', 'southwest');
+xlim([2.5 300]); ylim([-0.2 1.05]); grid on
+xlabel('Accumulation duration'); ylabel('CEI');
+legend(names, 'Location', 'southeast');
 title('CEI against duration');
 
 subplot(1, 2, 2)

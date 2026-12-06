@@ -127,13 +127,15 @@ function m = t_independent_baseline()
 [P, W] = synth(20, 1, 12);
 rng(5);
 Pi = P(randperm(numel(P)));
-c1 = cei_compute(Pi, W, 'EventsPerYear', 10, 'NumYears', 20);
-c2 = cei_compute(Pi, W, 'EventsPerYear', 10, 'NumYears', 20, 'Reference', 0.5);
+c1 = cei_compute(Pi, W, 'EventsPerYear', 10, 'NumYears', 20, 'Reference', 0.005);
+c2 = cei_compute(Pi, W, 'EventsPerYear', 10, 'NumYears', 20);
 assert(abs(c1 - 0.5) < 0.06, sprintf('legacy CEI of independent W = %.3f, expected about 0.5', c1));
 assert(abs(c2) < 0.12, sprintf('median-anchored CEI of independent W = %.3f, expected about 0', c2));
 cc = cei_compute(P, W, 'EventsPerYear', 10, 'NumYears', 20);
-assert(cc > c1 + 0.2, 'coupled CEI should exceed the independent baseline');
-m = sprintf('independent %.3f (legacy), %.3f (median); coupled %.3f', c1, c2, cc);
+assert(cc > c2 + 0.3, 'coupled CEI should exceed the independent baseline');
+d = cei_compute(Pi, W, 'EventsPerYear', 10, 'NumYears', 20, 'Reference', 0.5);
+assert(c2 == d, 'default Reference should be 0.5');
+m = sprintf('independent %.3f (legacy), %.3f (Eq. 2); coupled %.3f (Eq. 2)', c1, c2, cc);
 end
 
 function m = t_reference_option()
@@ -283,9 +285,9 @@ for seed = 31:33
         for D = [1 4 8 16 40 80]
             [a1, w1, a2, w2] = legacy_cei_cell(P, W, N, D, 8);
             [c1, i1] = cei_compute(P, W, 'Duration', D, 'EventsPerYear', N, ...
-                'NumYears', 8, 'Accumulation', 'moving');
+                'NumYears', 8, 'Accumulation', 'moving', 'Reference', 0.005);
             [c2, i2] = cei_compute(P, W, 'Duration', D, 'EventsPerYear', N, ...
-                'NumYears', 8, 'Accumulation', 'block');
+                'NumYears', 8, 'Accumulation', 'block', 'Reference', 0.005);
             v = [a1 w1 a2 w2] - [c1 i1.ceiWet c2 i2.ceiWet];
             assert(isequal(isnan([a1 w1 a2 w2]), isnan([c1 i1.ceiWet c2 i2.ceiWet])), ...
                 sprintf('NaN pattern differs (N = %g, D = %d)', N, D));
