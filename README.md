@@ -196,3 +196,7 @@ MSWEP inputs and comparison with the stored `PW_R_Prob_ERA5_N*_D*.mat`.
   for the moving sum uses 4.5 days / D instead of max(4.5 days, D).
 - `d1plot_Box_Ovr_CEI.m`: the tropical block loads `N10_D40` three times
   (D10 to D12); the N10 columns are not plotted at present.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
