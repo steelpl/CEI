@@ -1,5 +1,7 @@
 # CEI: Concurrent Extremes Index
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/CEI&file=examples/example1_single_series.m)
+
 MATLAB code for the Concurrent Extremes Index (CEI), which measures how
 extreme total precipitable water (W) is at the times of extreme
 precipitation (EP). CEI was proposed in Kim et al. (2022) and applied to
@@ -134,10 +136,42 @@ Synthetic example (example 1, 20 years, 1 event per year, D = 3 h to 10 d):
 | `tests/run_tests.m` | Unit and regression tests |
 | `tests/legacy_cei_cell.m` | Original per-cell code, used only as the regression reference |
 
-No toolbox is required. `cei_expfit` uses the Curve Fitting Toolbox if it
-is installed and `fminsearch` otherwise.
+## Requirements
+
+MATLAB R2022a or later (the examples use `clim`); no toolbox is required.
+
+- `cei_expfit` uses `fit(x, y, 'exp1')` from the Curve Fitting Toolbox
+  when it is installed and licensed (`'auto'`), otherwise `fminsearch`.
+  Both give the same fit (difference below 1e-5 in tau). Example 2 calls
+  the `fminsearch` path directly.
+- `cei_grid` loops over rows with `parfor (r = 1:nr, M)`. With the
+  default `'UseParallel', false` M is 0 and the loop runs serially, so the
+  Parallel Computing Toolbox is not needed.
+- `matlab.codetools.requiredFilesAndProducts` therefore lists only MATLAB
+  for example 1, and MATLAB plus these two optional toolboxes for example 2
+  (static references to the branches above, not used when the example
+  runs).
+- `tests/run_tests.m` compares with `findpeaks` (Signal Processing
+  Toolbox) and the original `invprctile.m` only when they are available;
+  otherwise those tests are reported as SKIP.
 
 ## Quick start
+
+### In the browser (MATLAB Online)
+
+1. Click the "Open in MATLAB Online" badge at the top.
+2. Sign in with a MathWorks account (a free account is enough) and accept
+   the clone of this repository.
+3. `examples/example1_single_series.m` opens; press Run. It runs in about
+   5 s and prints the CEI tables and draws the figure. Example 2 is in the
+   same folder (about 5 s).
+
+MATLAB Online basic (free) limits: 20 hours per month, 15 minutes of
+continuous execution, 15 minutes idle timeout and 5 GB of storage. The
+global ERA5 / MSWEP run (example 3) needs the full input files and is meant
+for a local MATLAB.
+
+### On a local MATLAB
 
 ```matlab
 addpath('src')
