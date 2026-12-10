@@ -2,6 +2,18 @@
 
 [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/CEI&file=examples/example1_single_series.m)
 
+![CEI overview: rain extremes, moisture percentiles at the events and CEI by duration](docs/cei_overview.png)
+
+*Synthetic 3-hourly series, 20 years, 5 extreme rain events per year
+(`docs/make_readme_figure.m`). Coupled: rain driven partly by the W
+anomaly; seasonal only: rain shares only the seasonal cycle with W;
+independent: coupled rain shuffled in time. (a) One year of 1-day rain and moisture W in
+the coupled case; vertical lines mark the selected extreme rain events.
+(b) Percentile of 1-day W at each event (dots, bar = median) and the
+resulting CEI; the dotted line is the median of W (no relation).
+(c) CEI by accumulation duration: 1 when W is as extreme as rain at every
+event, 0 when there is no relation.*
+
 MATLAB code for the Concurrent Extremes Index (CEI), which measures how
 extreme total precipitable water (W) is at the times of extreme
 precipitation (EP). CEI was proposed in Kim et al. (2022) and applied to
@@ -133,6 +145,7 @@ Synthetic example (example 1, 20 years, 1 event per year, D = 3 h to 10 d):
 | `examples/example1_single_series.m` | Synthetic coupled, seasonal-only and independent cases; CEI against duration |
 | `examples/example2_grid_duration_trend.m` | Synthetic grid: cei_grid, Eq. 3 fit, JT test |
 | `examples/example3_era5_mswep.m` | Template for the global ERA5 / MSWEP run (data not included) |
+| `docs/make_readme_figure.m` | Draws `docs/cei_overview.png`, the figure at the top of this README |
 | `tests/run_tests.m` | Unit and regression tests |
 | `tests/legacy_cei_cell.m` | Original per-cell code, used only as the regression reference |
 

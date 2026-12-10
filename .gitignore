@@ -4,3 +4,4 @@
 *.pdf
 *.fig
 slprj/
+!docs/*.png
